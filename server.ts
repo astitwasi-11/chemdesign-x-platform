@@ -10,18 +10,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { ENGINEERING_REFERENCES } from './src/engine/references';
 import { COMPONENT_DB } from './src/engine/thermo';
-import {
-  runAbsorption,
-  runAdsorption,
-  runBinaryDistillation,
-  runLiquidExtraction,
-  runMulticomponentFUG,
-} from './src/engine/separation';
-import { runHeatExchangerDesign } from './src/engine/heatTransfer';
-import { runReactorDesign } from './src/engine/reactor';
-import { runFluidFlowDesign } from './src/engine/fluidFlow';
-import { runFlowsheetSimulation } from './src/engine/simulation';
-import { runGaussianDispersion, runReliefSizing } from './src/engine/safety';
+import { dispatchCalculation } from './src/engine/dispatch';
 import { EngineeringProject } from './src/engine/types';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -77,56 +66,8 @@ async function startServer() {
   });
 
   app.post('/api/calculate/:engine', (req, res) => {
-    const engine = req.params.engine;
-    const payload = req.body;
-    if (!payload || typeof payload !== 'object') {
-      res.status(400).json({ error: 'Request body must be a valid JSON object.' });
-      return;
-    }
-
-    try {
-      switch (engine) {
-        case 'binary-distillation':
-          res.json(runBinaryDistillation(payload));
-          return;
-        case 'multicomponent-distillation':
-          res.json(runMulticomponentFUG(payload));
-          return;
-        case 'absorption':
-          res.json(runAbsorption(payload));
-          return;
-        case 'extraction':
-          res.json(runLiquidExtraction(payload));
-          return;
-        case 'adsorption':
-          res.json(runAdsorption(payload));
-          return;
-        case 'heat-exchanger':
-          res.json(runHeatExchangerDesign(payload));
-          return;
-        case 'reactor':
-          res.json(runReactorDesign(payload));
-          return;
-        case 'fluid-flow':
-          res.json(runFluidFlowDesign(payload));
-          return;
-        case 'simulation':
-          res.json(runFlowsheetSimulation(payload));
-          return;
-        case 'relief-sizing':
-          res.json(runReliefSizing(payload));
-          return;
-        case 'gaussian-dispersion':
-          res.json(runGaussianDispersion(payload));
-          return;
-        default:
-          res.status(404).json({ error: `Unknown calculation engine "${engine}".` });
-          return;
-      }
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Unexpected engineering solver failure.';
-      res.status(422).json({ error: message });
-    }
+    const result = dispatchCalculation(req.params.engine, req.body);
+    res.status(result.status).json(result.body);
   });
 
   // Project persistence API
