@@ -1,0 +1,6 @@
+{
+  "name": "CHEMDESIGN X",
+  "description": "Integrated Chemical Plant Design Environment for equipment calculations, process flowsheet simulation, thermodynamics, and industrial process safety.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
